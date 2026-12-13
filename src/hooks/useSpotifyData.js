@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { DEMO_TOKEN, getDemoResponse } from "../demo/demoData";
 
 const DEFAULT_CACHE_MS = 5 * 60 * 1000;
 const DEFAULT_RETRY_AFTER_SECONDS = 5;
@@ -52,11 +53,13 @@ const useSpotifyData = (
     );
 
     const fetchUrl = (target) =>
-      axios.get(target, {
-        headers: {
-          Authorization: `Bearer ${tokenRef.current}`,
-        },
-      });
+      tokenRef.current === DEMO_TOKEN
+        ? Promise.resolve({ data: getDemoResponse(target) })
+        : axios.get(target, {
+            headers: {
+              Authorization: `Bearer ${tokenRef.current}`,
+            },
+          });
 
     const request = (canRetry) => {
       const current = urlRef.current;

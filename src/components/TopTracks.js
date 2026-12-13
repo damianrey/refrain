@@ -18,6 +18,7 @@ import ShareTopButton from "./ShareTopButton";
 import TopHero from "./TopHero";
 import useSpotifyData from "../hooks/useSpotifyData";
 import ListState from "./ListState";
+import { DEMO_TOKEN } from "../demo/demoData";
 
 const formatDuration = (ms) => {
   if (!ms) return "";
@@ -83,6 +84,13 @@ const TopTracks = ({ token, currentTrackUri, setCurrentTrackUri, timeRange }) =>
 
   const handleExport = async () => {
     if (!topTracks.length) return;
+    if (token === DEMO_TOKEN) {
+      setExportStatus({
+        state: "error",
+        message: "Indisponível na demonstração. Entre com o Spotify para criar a playlist.",
+      });
+      return;
+    }
     setExportStatus({ state: "loading" });
 
     const period = PERIOD_LABELS[timeRange];

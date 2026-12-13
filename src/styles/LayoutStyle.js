@@ -706,3 +706,40 @@ export const HeroDetails = styled.div`
     }
   }
 `;
+
+export const WelcomeActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+`;
+
+export const DemoButton = styled.button`
+  padding: 9px 22px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #e5e7eb;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+`;
+
+export const DemoNotice = styled.div`
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #d1d5db;
+  background: rgba(29, 185, 84, 0.1);
+  border: 1px solid rgba(29, 185, 84, 0.3);
+  border-radius: 12px;
+`;

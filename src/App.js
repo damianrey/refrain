@@ -1,5 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import Auth from "./components/Auth";
+import AuthButton from "./styles/AuthButton";
+import { DEMO_TOKEN } from "./demo/demoData";
 import TopTracks from "./components/TopTracks";
 import TopArtists from "./components/TopArtists";
 import TopAlbums from "./components/TopAlbums";
@@ -22,6 +24,9 @@ import {
   PeriodTabList,
   PeriodTab,
   WelcomeCard,
+  WelcomeActions,
+  DemoButton,
+  DemoNotice,
 } from "./styles/LayoutStyle";
 import MainLogo from "./img/logo.svg";
 import {
@@ -108,6 +113,8 @@ function App() {
   const [durationMs, setDurationMs] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playerImage, setPlayerImage] = useState("");
+  const isDemo = token === DEMO_TOKEN;
+  const [demoNoticeUrgent, setDemoNoticeUrgent] = useState(false);
   const playerColor = useArtworkColor(playerImage);
   // Só aparece com algo para mostrar, inclusive música vinda de outro dispositivo
   const isPlayerVisible = !!currentTrackUri || !!playerImage;
@@ -174,9 +181,14 @@ function App() {
 
   // Renova o token enquanto o app está aberto, sem interromper a sessão
   useEffect(() => {
-    if (!token) return undefined;
+    if (!token || token === DEMO_TOKEN) return undefined;
     return startTokenAutoRefresh(setToken);
   }, [token]);
+
+  // Na demonstração não há player: clicar numa faixa só destaca o aviso
+  const handlePlayRequest = isDemo
+    ? () => setDemoNoticeUrgent(true)
+    : setCurrentTrackUri;
 
   // Atualiza a barra de progresso suavemente enquanto a música está tocando
   useEffect(() => {
@@ -368,7 +380,18 @@ function App() {
             </Tab>
           </TabList>
         )}
-        <Auth setToken={setToken} />
+        {isDemo ? (
+          <AuthButton
+            onClick={() => {
+              setToken("");
+              setDemoNoticeUrgent(false);
+            }}
+          >
+            Sair da demo
+          </AuthButton>
+        ) : (
+          <Auth setToken={setToken} />
+        )}
       </Header>
 
       <MainContainer>
@@ -380,10 +403,23 @@ function App() {
               Visualize suas músicas, álbuns e artistas mais ouvidos em diferentes
               períodos e ouça tudo diretamente pelo player integrado.
             </p>
-            <Auth setToken={setToken} />
+            <WelcomeActions>
+              <Auth setToken={setToken} />
+              <DemoButton type="button" onClick={() => setToken(DEMO_TOKEN)}>
+                Ver demonstração
+              </DemoButton>
+            </WelcomeActions>
           </WelcomeCard>
         ) : (
           <Tabs>
+            {isDemo && (
+              <DemoNotice role="status">
+                Modo demonstração com dados fictícios.{" "}
+                {demoNoticeUrgent
+                  ? "Para ouvir as músicas e criar playlists, entre com o Spotify."
+                  : "O player e a criação de playlists exigem login com o Spotify."}
+              </DemoNotice>
+            )}
             <ToolbarRow>
               <SectionInfo>
                 <h2>{TAB_DETAILS[activeTab].title}</h2>
@@ -423,7 +459,7 @@ function App() {
               <TopTracks
                 token={token}
                 currentTrackUri={currentTrackUri}
-                setCurrentTrackUri={setCurrentTrackUri}
+                setCurrentTrackUri={handlePlayRequest}
                 timeRange={timeRange}
               />
             </TabPanel>
@@ -431,7 +467,7 @@ function App() {
               <TopAlbums
                 token={token}
                 currentTrackUri={currentTrackUri}
-                setCurrentTrackUri={setCurrentTrackUri}
+                setCurrentTrackUri={handlePlayRequest}
                 timeRange={timeRange}
               />
             </TabPanel>
@@ -439,7 +475,7 @@ function App() {
               <TopArtists
                 token={token}
                 currentTrackUri={currentTrackUri}
-                setCurrentTrackUri={setCurrentTrackUri}
+                setCurrentTrackUri={handlePlayRequest}
                 timeRange={timeRange}
               />
             </TabPanel>
@@ -447,7 +483,7 @@ function App() {
               <RecentlyPlayed
                 token={token}
                 currentTrackUri={currentTrackUri}
-                setCurrentTrackUri={setCurrentTrackUri}
+                setCurrentTrackUri={handlePlayRequest}
                 isActive={activeTab === 3}
               />
             </TabPanel>
@@ -456,7 +492,7 @@ function App() {
         )}
       </MainContainer>
 
-      {token && (
+      {token && !isDemo && (
         <PlayerWrapper
           role="region"
           aria-label="Player"
